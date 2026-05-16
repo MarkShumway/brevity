@@ -1,0 +1,58 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: brevity-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: brevity-postgres
+    environment:
+      POSTGRES_USER: brevity
+      POSTGRES_PASSWORD: brevity
+      POSTGRES_DB: brevity
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brevity"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redirect:
+    build:
+      context: .
+      dockerfile: redirect-go/Dockerfile
+    container_name: brevity-redirect
+    ports:
+      - "8080:8080"
+    environment:
+      REDIS_URL: redis:6379
+      POSTGRES_URL: postgres://brevity:brevity@postgres:5432/brevity
+    depends_on:
+      - redis
+      - postgres
+
+  admin:
+    build: ./admin-py
+    container_name: brevity-admin
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://brevity:brevity@postgres:5432/brevity
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  redis-data:
+  postgres-data:
+    

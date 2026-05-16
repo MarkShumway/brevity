@@ -1,0 +1,1 @@
+"""Brevity admin application package."""

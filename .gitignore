@@ -1,0 +1,17 @@
+cat > /Users/shumway/Sandbox/brevity/.gitignore << 'EOF'
+# Python
+admin-py/venv/
+admin-py/__pycache__/
+admin-py/app/__pycache__/
+*.pyc
+.env
+
+# Go
+redirect-go/redirect
+
+# IntelliJ
+.idea/
+
+# Docker
+*.log
+EOF
